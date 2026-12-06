@@ -128,7 +128,7 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity",
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "name": "usable-xlsm",
@@ -170,7 +170,7 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity",
-      "version": "1.0.12"
+      "version": "1.0.13"
     }
   ]
 }

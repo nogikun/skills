@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "diagnostic-quiz input (quiz.json)",
+  "description": "形の定義。中身の品質（誤答ごとの誤解ラベル、trap の向きなど）は scripts/validate_quiz.py が検査する。",
+  "type": "object",
+  "required": ["title", "topics"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string", "description": "対象者や目安時間など" },
+    "source": { "type": "string", "description": "元資料の名前やテーマ" },
+    "passingScore": { "type": "integer", "minimum": 1, "maximum": 100, "default": 80 },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "questions"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "objective": { "type": "string", "description": "この単元で確かめる理解目標（〜を説明できる、など）" },
+          "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "option": {
+      "type": "object",
+      "required": ["text", "correct"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "correct": { "type": "boolean" },
+        "misconception": { "type": "string", "description": "誤解の名前。single は誤答に必須、multiple は全選択肢に必須（正解なら選び漏れたときの誤解）。同じ誤解は問題をまたいで同じ文字列にする（結果で集計される）" },
+        "feedback": { "type": "string", "description": "なぜ誤りで、どう捉え直すか（1〜2文）" }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "level", "stem", "explanation", "reviewHint"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "テスト全体で一意" },
+        "type": { "enum": ["single", "multiple", "order", "short"], "default": "single" },
+        "level": { "enum": ["remember", "understand", "apply", "analyze"] },
+        "stem": { "type": "string", "minLength": 1, "description": "`code`、```lang ブロック、$数式$、$$数式$$、**太字** が使える" },
+        "explanation": { "type": "string", "minLength": 1 },
+        "reviewHint": { "type": "string", "minLength": 1, "description": "見直す場所（資料の節名など）" },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/option" } },
+        "items": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "order: 正しい順に並べた要素（3〜7件）" },
+        "answers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "short: 正解として受け付ける表記（全角半角・大小文字・前後空白・末尾の句点は無視して比較）" },
+        "placeholder": { "type": "string", "description": "short: 入力欄の例" },
+        "traps": {
+          "type": "array",
+          "description": "order: {first, then, misconception, feedback}（items[first] を items[then] より先に置いたら誤解。first > then）。short: {answers, misconception, feedback}（よくある誤答）"
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "multiple" } }, "required": ["type"] },
+          "then": { "required": ["options"], "properties": { "options": { "minItems": 4, "maxItems": 6 } } } },
+        { "if": { "properties": { "type": { "const": "order" } }, "required": ["type"] },
+          "then": { "required": ["items", "traps"], "properties": { "items": { "minItems": 3, "maxItems": 7 }, "traps": { "minItems": 1 } } } },
+        { "if": { "properties": { "type": { "const": "short" } }, "required": ["type"] },
+          "then": { "required": ["answers"], "properties": { "answers": { "minItems": 1 } } } },
+        { "if": { "not": { "required": ["type"] } },
+          "then": { "required": ["options"], "properties": { "options": { "minItems": 3, "maxItems": 5 } } } },
+        { "if": { "properties": { "type": { "const": "single" } }, "required": ["type"] },
+          "then": { "required": ["options"], "properties": { "options": { "minItems": 3, "maxItems": 5 } } } }
+      ]
+    }
+  }
+}

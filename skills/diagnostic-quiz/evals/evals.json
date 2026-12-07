@@ -1,0 +1,61 @@
+{
+  "skill_name": "diagnostic-quiz",
+  "note": "files のパスは quiz/skills/diagnostic-quiz-workspace/ からの相対パス。素材は workspace/materials/ にある（git 管理外）。 assertions は diagnostic-quiz-workspace/grade.py が自動採点する。",
+  "evals": [
+    {
+      "id": 0,
+      "name": "git-notes-quiz",
+      "prompt": "勉強会のメモ（materials/git-branch-notes.md）から、参加者がどこを誤解しているか分かる確認テストを作って。12問くらいで、ブラウザで開いて解けるやつ。",
+      "expected_output": "メモの内容だけで答えが決まる約12問の単一HTML。誤答ごとに、メモの記述と食い違う具体的な誤解が付いている（detached HEAD、fast-forward と --no-ff、rebase で SHA が変わる、fetch と pull、-d と -D など）。",
+      "files": [
+        "materials/git-branch-notes.md"
+      ],
+      "assertions": [
+        "HTML と問題 JSON が出力されている",
+        "問題数が依頼どおり（10〜14問）",
+        "誤答（multiple は全選択肢、order/short は trap）すべてに誤解ラベルと解説がある",
+        "同じ誤解を2問以上でねらっている（誤解の再確認）",
+        "全問に復習ポイント（reviewHint）がある",
+        "ネットに繋がずに開け、エラーなく問題が表示される",
+        "メモの要点（5つ）のうち4つ以上を扱っている"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "eigen-offline-math",
+      "prompt": "大学1年の線形代数で、固有値と固有ベクトルの理解度チェックを作りたい。計算問題も入れて10問くらい。教室のPCはネットにつながらないので、オフラインでも数式がちゃんと表示されるようにして。",
+      "expected_output": "外部への読み込みが無く、オフラインで KaTeX の数式が描画される単一HTML。計算問題があり、典型的な計算ミスや誤解（固有ベクトルの定数倍、零ベクトル、特性方程式の符号など）が誤答に割り当てられている。",
+      "files": [],
+      "assertions": [
+        "HTML と問題 JSON が出力されている",
+        "問題数が依頼どおり（8〜12問）",
+        "誤答（multiple は全選択肢、order/short は trap）すべてに誤解ラベルと解説がある",
+        "同じ誤解を2問以上でねらっている（誤解の再確認）",
+        "全問に復習ポイント（reviewHint）がある",
+        "ネットに繋がずに開け、エラーなく問題が表示される",
+        "オフラインで数式が描画される（KaTeX 出力あり、外部読み込みなし）",
+        "計算・適用問題が2問以上ある"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "code-onboarding-mixed-types",
+      "prompt": "新人に order_service.py（materials/order_service.py）を読ませたあと、例外処理とコンテキストマネージャの流れを本当に理解しているか確かめたい。コードを読む問題、処理の順番を並べる問題、当てはまるものを全部選ぶ問題も混ぜて15問くらいで。",
+      "expected_output": "コードの実際の挙動（reserved の巻き戻し、OutOfStock では None を返す、else と finally の実行順、PaymentDeclined が再送出されるなど）に基づく約15問。並べ替えと複数選択の問題が実際に含まれ、ブラウザで操作できる。",
+      "files": [
+        "materials/order_service.py"
+      ],
+      "assertions": [
+        "HTML と問題 JSON が出力されている",
+        "問題数が依頼どおり（12〜18問）",
+        "誤答（multiple は全選択肢、order/short は trap）すべてに誤解ラベルと解説がある",
+        "同じ誤解を2問以上でねらっている（誤解の再確認）",
+        "全問に復習ポイント（reviewHint）がある",
+        "ネットに繋がずに開け、エラーなく問題が表示される",
+        "並べ替え問題が実際にある（並べ替え操作できる形式）",
+        "全部選ぶ問題が実際にある（複数を選べる形式）",
+        "コードブロックを含む問題がある"
+      ]
+    }
+  ]
+}

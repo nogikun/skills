@@ -1,0 +1,140 @@
+{
+  "title": "サンプル: Git ブランチと条件付き確率",
+  "subtitle": "4 つの問題形式とコード・数式の書き方の見本（6問）",
+  "source": "diagnostic-quiz 同梱サンプル",
+  "passingScore": 80,
+  "topics": [
+    {
+      "id": "git-branch",
+      "name": "Git のブランチ",
+      "objective": "ブランチがポインタであることと、マージの種類を説明できる",
+      "questions": [
+        {
+          "id": "git-1",
+          "type": "single",
+          "level": "understand",
+          "stem": "`git switch -c feature` を実行した直後、リポジトリの中で実際に増えたものとして最も適切なものはどれか。",
+          "options": [
+            { "text": "現在のコミットを指す `feature` という名前の参照が1つ", "correct": true },
+            { "text": "作業ツリーのファイル一式を複製した `feature` 用のフォルダ", "correct": false,
+              "misconception": "ブランチ＝ファイルのコピー",
+              "feedback": "ブランチはコミットを指すポインタで、ファイルは複製されない。だから作成は一瞬で終わる。" },
+            { "text": "`feature` 用に新しく作られた空の初期コミットが1つ", "correct": false,
+              "misconception": "ブランチ作成でコミットが作られる",
+              "feedback": "ブランチを作っただけでは履歴は変わらない。新しいブランチは今の HEAD と同じコミットを指す。" },
+            { "text": "リモートの `origin` に作られた `feature` ブランチが1つ", "correct": false,
+              "misconception": "ローカル操作とリモートの混同",
+              "feedback": "switch -c はローカルだけの操作。リモートに作るには push が必要。" }
+          ],
+          "explanation": "ブランチの実体は `.git/refs/heads/feature` に書かれた1つのコミット ID で、作っただけではファイルも履歴も増えない。",
+          "reviewHint": "メモ「1. ブランチの正体」"
+        },
+        {
+          "id": "git-2",
+          "type": "multiple",
+          "level": "apply",
+          "stem": "main が feature の祖先になっている（main 側に独自のコミットがない）状態で `git merge feature` を実行した。正しい説明をすべて選べ。",
+          "options": [
+            { "text": "main のポインタが feature と同じコミットまで進む", "correct": true,
+              "misconception": "fast-forward でポインタが動くことを見落とす",
+              "feedback": "祖先関係にあるときは main を先へ進めるだけで統合が終わる。これが fast-forward。" },
+            { "text": "新しいマージコミットは作られない", "correct": true,
+              "misconception": "マージすると必ずマージコミットができる",
+              "feedback": "fast-forward ではマージコミットは作られない。残したいときは `--no-ff` を付ける。" },
+            { "text": "親を2つ持つマージコミットが作られる", "correct": false,
+              "misconception": "マージすると必ずマージコミットができる",
+              "feedback": "親が2つのマージコミットは、両方に独自のコミットがある 3-way マージのときに作られる。" },
+            { "text": "feature のコミットが main の先端の上に作り直される", "correct": false,
+              "misconception": "merge と rebase の混同",
+              "feedback": "コミットを作り直すのは rebase。merge は既存のコミットをそのまま使う。" }
+          ],
+          "explanation": "祖先関係なら fast-forward になり、main のポインタが進むだけでマージコミットはできない。",
+          "reviewHint": "メモ「3. マージ」の fast-forward と 3-way の違い"
+        },
+        {
+          "id": "git-3",
+          "type": "order",
+          "level": "apply",
+          "stem": "共有されていない作業ブランチ `feature` を、最新の `origin/main` の上に載せ直してリモートへ反映したい。正しい順に並べよ。",
+          "items": [
+            "`git fetch origin`",
+            "`git switch feature`",
+            "`git rebase origin/main`",
+            "`git push --force-with-lease`"
+          ],
+          "traps": [
+            { "first": 2, "then": 0, "misconception": "fetch しないと origin/main が古いままだと知らない",
+              "feedback": "origin/main は最後に fetch した時点の位置。先に fetch しないと古い main の上に載せることになる。" },
+            { "first": 3, "then": 2, "misconception": "push の前に履歴を整える順序の誤解",
+              "feedback": "rebase で作り直したコミットを push する。先に push しても rebase 後にもう一度 push が要る。" }
+          ],
+          "explanation": "最新を取り込む（fetch）→ 対象ブランチへ移る → 載せ直す（rebase）→ 書き換えた履歴を安全に送る（--force-with-lease）の順。",
+          "reviewHint": "メモ「4. リベース」と「5. リモート追跡ブランチ」"
+        }
+      ]
+    },
+    {
+      "id": "prob",
+      "name": "条件付き確率",
+      "objective": "条件付き確率の定義を使って計算でき、P(A|B) と P(B|A) を区別できる",
+      "questions": [
+        {
+          "id": "prob-1",
+          "type": "short",
+          "level": "apply",
+          "stem": "$P(A \\cap B) = 0.12$、$P(B) = 0.4$ のとき、$P(A \\mid B)$ を小数で答えよ。",
+          "answers": ["0.3", "0.30", "3/10"],
+          "placeholder": "例: 0.5",
+          "traps": [
+            { "answers": ["0.048"], "misconception": "条件付き確率を掛け算で求める",
+              "feedback": "$P(A \\mid B) = \\dfrac{P(A \\cap B)}{P(B)}$。掛けるのではなく割る。" },
+            { "answers": ["0.12"], "misconception": "同時確率と条件付き確率の混同",
+              "feedback": "0.12 は A と B が同時に起きる確率。B が起きたと分かった後の確率は、B の中での割合。" }
+          ],
+          "explanation": "$P(A \\mid B) = \\dfrac{0.12}{0.4} = 0.3$。",
+          "reviewHint": "条件付き確率の定義式"
+        },
+        {
+          "id": "prob-2",
+          "type": "single",
+          "level": "analyze",
+          "stem": "ある検査は、病気の人の 99% を陽性と判定する。ここから言えることとして最も適切なものはどれか。",
+          "options": [
+            { "text": "陽性と判定された人が病気である確率は、この情報だけでは決まらない", "correct": true },
+            { "text": "陽性と判定された人が病気である確率は、ちょうど 99% である", "correct": false,
+              "misconception": "P(A|B) と P(B|A) の取り違え",
+              "feedback": "99% は病気の人の中での陽性の割合。陽性の人の中での病気の割合は、有病率と偽陽性率で大きく変わる。" },
+            { "text": "陰性と判定された人が健康である確率は、ちょうど 99% である", "correct": false,
+              "misconception": "感度と陰性的中率の混同",
+              "feedback": "陰性の人が健康である確率も、有病率と特異度が分からないと計算できない。" },
+            { "text": "この検査を受けた人のうち、99% が陽性と判定される", "correct": false,
+              "misconception": "条件を外して全体の割合と読む",
+              "feedback": "99% は「病気の人に限った」割合。受けた人全体の陽性率ではない。" }
+          ],
+          "explanation": "与えられたのは $P(\\text{陽性} \\mid \\text{病気})$ だけ。$P(\\text{病気} \\mid \\text{陽性})$ を出すにはベイズの定理で有病率などが必要。",
+          "reviewHint": "ベイズの定理と、感度・陽性的中率の違い"
+        },
+        {
+          "id": "prob-3",
+          "type": "single",
+          "level": "remember",
+          "stem": "$P(B) > 0$ のとき、条件付き確率 $P(A \\mid B)$ の定義として正しいものはどれか。",
+          "options": [
+            { "text": "$\\dfrac{P(A \\cap B)}{P(B)}$", "correct": true },
+            { "text": "$\\dfrac{P(A \\cap B)}{P(A)}$", "correct": false,
+              "misconception": "条件側と対象側の取り違え",
+              "feedback": "これは $P(B \\mid A)$。分母には「起きたと分かっている側」B の確率が来る。" },
+            { "text": "$P(A) \\times P(B)$", "correct": false,
+              "misconception": "独立のときの積の公式と混同",
+              "feedback": "$P(A)P(B)$ は A と B が独立なときの $P(A \\cap B)$。条件付き確率ではない。" },
+            { "text": "$P(A) + P(B) - P(A \\cap B)$", "correct": false,
+              "misconception": "和事象の公式と混同",
+              "feedback": "これは $P(A \\cup B)$ の公式。" }
+          ],
+          "explanation": "B が起きた世界に絞り、その中で A も起きる割合なので $P(A \\cap B) / P(B)$。",
+          "reviewHint": "条件付き確率の定義式"
+        }
+      ]
+    }
+  ]
+}
